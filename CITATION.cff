@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Si utilizas CubaPay en tus proyectos o investigaciones, cita este software."
+type: software
+title: "CubaPay"
+authors:
+  - family-names: "Escobar"
+    given-names: "Leodan Simón"
+license: Apache-2.0
+repository-code: "https://github.com/Lsimon91/CubaPay"
