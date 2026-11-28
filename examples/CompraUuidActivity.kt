@@ -8,16 +8,11 @@ import cu.cubapay.sdk.CubaPayConfiguration
 import cu.cubapay.sdk.CubaPayEnvironment
 import cu.cubapay.sdk.CubaPayPaymentStatus
 
-/** Copy/adapt this sample into a host app. Replace appId and configure the official public key. */
+/** Copy/adapt this sample into a host app after configuring assets/cubapay/. */
 class CompraUuidActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        CubaPay.initialize(applicationContext, CubaPayConfiguration(
-            appId = "APP_ID_DEL_DESARROLLADOR",
-            environment = CubaPayEnvironment.PRODUCTION,
-            apklisResponsePublicKeyPem = "PEM_PUBLIC_KEY_DEL_GRUPO",
-            requireResponseSignature = true
-        ))
+        CubaPay.initialize(applicationContext)
     }
 
     fun comprarProducto(uuidProducto: String) {

@@ -25,7 +25,7 @@ afterEvaluate {
         publications {
             register<MavenPublication>("release") {
                 from(components["release"])
-                groupId = "com.github.Lsimon.CubaPay"
+                groupId = "com.github.Lsimon91.CubaPay"
                 artifactId = "cubapay-sdk"
                 version = "1.0.0"
             }

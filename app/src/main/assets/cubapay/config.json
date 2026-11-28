@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "app_id": "cu.cubapay",
+  "environment": "production",
+  "require_response_signature": true,
+  "request_timeout_ms": 30000
+}

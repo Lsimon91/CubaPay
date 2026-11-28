@@ -1,12 +1,12 @@
 package cu.cubapay
 
 import android.app.Activity
-import android.content.Context
-import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Build
+import android.content.pm.PackageManager
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
@@ -31,16 +31,12 @@ class MainActivity : Activity() {
     private val green = Color.rgb(25, 105, 84)
     private val white = Color.WHITE
     private lateinit var uuidField: EditText
-    private lateinit var publicKeyField: EditText
-    private lateinit var strictSwitch: TextView
     private lateinit var identityStatus: TextView
     private lateinit var tmStatus: TextView
     private lateinit var result: TextView
-    private var requireSignature = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requireSignature = prefs().getBoolean("strict_signature", true)
         val scroll = ScrollView(this).apply { setBackgroundColor(bg) }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(20), dp(20), dp(30)) }
         scroll.addView(content)
@@ -64,7 +60,7 @@ class MainActivity : Activity() {
         uuidField = EditText(this).apply {
             hint = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_NORMAL
-            singleLine = true
+            setSingleLine(true)
             textSize = 15f
             setTextColor(ink)
             setPadding(dp(12), dp(12), dp(12), dp(12))
@@ -72,20 +68,8 @@ class MainActivity : Activity() {
         }
         purchaseCard.addView(uuidField, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(8) })
         purchaseCard.addView(space(10))
-        purchaseCard.addView(label("Clave pública Apklis (PEM)", 13, muted, true))
-        publicKeyField = EditText(this).apply {
-            hint = "-----BEGIN PUBLIC KEY----- (opcional en prueba)"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            minLines = 3; maxLines = 6; textSize = 12f; setTextColor(ink)
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-            background = rounded(Color.rgb(247, 249, 248), 12, Color.rgb(222, 230, 226))
-            setText(prefs().getString("public_key", ""))
-        }
-        purchaseCard.addView(publicKeyField, LinearLayout.LayoutParams(-1, dp(120)).apply { topMargin = dp(8) })
-        strictSwitch = label("", 14, ink, true).apply { setPadding(dp(12), dp(12), dp(12), dp(12)); background = rounded(Color.rgb(239, 245, 242), 12); setOnClickListener { requireSignature = !requireSignature; updateStrictSwitch() } }
-        purchaseCard.addView(space(10)); purchaseCard.addView(strictSwitch)
         purchaseCard.addView(space(8))
-        purchaseCard.addView(label("En modo de prueba, puedes desactivar la exigencia de firma si no tienes la clave pública. Esto reduce la validación de autenticidad de la respuesta. No uses esta configuración en producción.", 12, muted, false))
+        purchaseCard.addView(label("La clave pública y los UUID habilitados se cargan exclusivamente desde assets/cubapay/. Para modificarlos debes editar los archivos y recompilar la aplicación.", 12, muted, false))
         content.addView(purchaseCard)
         content.addView(space(12))
         val buy = button("Solicitar pago / Mostrar QR", green) { startPurchase() }
@@ -101,24 +85,38 @@ class MainActivity : Activity() {
         content.addView(space(20))
         content.addView(label("CubaPay 1.0.0 · SDK UUID Apklis", 12, muted, false).apply { gravity = Gravity.CENTER })
         setContentView(scroll)
-        updateStrictSwitch()
+        requestNotificationPermissionAtStartup()
         initializeSdk()
         refreshStatus()
     }
 
+    private fun requestNotificationPermissionAtStartup() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            android.util.Log.d("CubaPay", "Solicitando permiso POST_NOTIFICATIONS al iniciar la aplicación")
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 7301)
+        } else android.util.Log.d("CubaPay", "Permiso de notificaciones ya concedido o no requerido")
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 7301) android.util.Log.d("CubaPay", if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) "Permiso de notificaciones concedido" else "Permiso de notificaciones denegado por el usuario")
+    }
+
     private fun initializeSdk() {
-        CubaPay.initialize(applicationContext, CubaPayConfiguration(
-            appId = "CUBAPAY_DEMO",
-            environment = CubaPayEnvironment.TEST,
-            apklisResponsePublicKeyPem = publicKeyField.text.toString().trim().takeIf { it.isNotBlank() },
-            requireResponseSignature = requireSignature
-        ))
+        try {
+            CubaPay.initialize(applicationContext)
+            result.text = "Configuración local cargada desde assets/cubapay/."
+            result.setTextColor(Color.rgb(26, 120, 75))
+        } catch (e: Exception) {
+            result.text = "CONFIGURACIÓN INVÁLIDA\\n${e.message ?: "No se pudieron leer los assets de CubaPay."}"
+            result.setTextColor(Color.rgb(178, 52, 52))
+        }
     }
 
     private fun startPurchase() {
         val uuid = uuidField.text.toString().trim()
-        prefs().edit().putString("public_key", publicKeyField.text.toString()).putBoolean("strict_signature", requireSignature).apply()
         initializeSdk()
+        if (!CubaPay.isInitialized()) return
         result.text = "Solicitando operación a Apklis…"
         result.setTextColor(muted)
         CubaPay.purchase(this, uuid) { state ->
@@ -146,9 +144,10 @@ class MainActivity : Activity() {
 
     private fun verifyLicense() {
         initializeSdk()
+        if (!CubaPay.isInitialized()) return
         result.text = "Consultando licencia de este paquete en Apklis…"
         result.setTextColor(muted)
-        CubaPay.verifyCurrentLicense(this, BuildConfig.APPLICATION_ID) { response ->
+        CubaPay.verifyCurrentLicense(this, applicationContext.packageName) { response ->
             when (response) {
                 is cu.cubapay.sdk.CubaPayVerificationResult.Success -> {
                     val v = response.verification
@@ -175,9 +174,7 @@ class MainActivity : Activity() {
         tmStatus.setTextColor(if (isInstalled("cu.etecsa.cubacel.tr.tm")) Color.rgb(30, 125, 78) else Color.rgb(175, 110, 40))
     }
 
-    private fun updateStrictSwitch() { strictSwitch.text = if (requireSignature) "✓ Exigir firma de respuesta Apklis" else "○ No exigir firma (solo prueba)" }
     private fun isInstalled(pkg: String): Boolean = try { packageManager.getPackageInfo(pkg, 0); true } catch (_: Exception) { false }
-    private fun prefs() = getSharedPreferences("cubapay_demo_settings", Context.MODE_PRIVATE)
 
     private fun header(): LinearLayout {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = rounded(Color.rgb(22, 63, 54), 22); setPadding(dp(20), dp(22), dp(20), dp(22)) }

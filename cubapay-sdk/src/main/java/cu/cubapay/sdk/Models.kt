@@ -23,7 +23,7 @@ sealed class CubaPayPaymentStatus {
     data class Cancelled(val uuid: String) : CubaPayPaymentStatus()
     data class Failed(val uuid: String?, val code: CubaPayError, val message: String, val httpCode: Int? = null) : CubaPayPaymentStatus()
 }
-enum class CubaPayError { NOT_INITIALIZED, INVALID_UUID, APKLIS_PROVIDER_UNAVAILABLE, APKLIS_LOGIN_REQUIRED, NETWORK, API_REJECTED, INVALID_API_RESPONSE, SIGNATURE_INVALID, WEBSOCKET, TRANSFERMOVIL_NOT_INSTALLED, CANCELLED, TIMEOUT, INTERNAL }
+enum class CubaPayError { NOT_INITIALIZED, INVALID_UUID, UUID_NOT_CONFIGURED, APKLIS_PROVIDER_UNAVAILABLE, APKLIS_LOGIN_REQUIRED, NETWORK, API_REJECTED, INVALID_API_RESPONSE, SIGNATURE_INVALID, WEBSOCKET, TRANSFERMOVIL_NOT_INSTALLED, CANCELLED, TIMEOUT, INTERNAL }
 data class CubaPayIdentityInfo(val username: String, val deviceIdMasked: String)
 enum class CubaPayEnvironment { TEST, PRODUCTION }
 data class CubaPayConfiguration(

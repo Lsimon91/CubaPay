@@ -1,22 +1,57 @@
-# Diagnóstico frecuente
+# Preguntas frecuentes
 
-### «Proveedor Apklis no disponible»
-Comprueba Apklis instalado/actualizado, el permiso que declara el proveedor y la compatibilidad del dispositivo. La aplicación de referencia consulta la misma autoridad/URI.
+## ¿CubaPay procesa directamente el dinero?
 
-### «Sin sesión Apklis»
-Abre Apklis, inicia sesión y regresa a CubaPay. No copies el token a mano.
+No. En esta versión, el SDK integra el flujo de licencias de Apklis y Transfermóvil. No contiene una wallet ni una infraestructura propia de liquidación.
 
-### HTTP 401/403
-Sesión/token vencido, acceso no permitido al proveedor o API rechazó la cuenta. Reautentica en Apklis; no compartas token ni log completo.
+## ¿Qué necesita la app para integrarse?
 
-### HTTP 404/400
-UUID no existe, no corresponde al usuario/app, producto no disponible o API cambió. Verifica el UUID en Apklis.
+El módulo `cubapay-sdk`, los tres assets obligatorios, un `applicationId` coincidente con `app_id`, UUID reales y la clave pública correspondiente.
 
-### QR no abre Transfermóvil
-Comprueba el paquete `cu.etecsa.cubacel.tr.tm`. Si no está instalado, escanea QR desde otro móvil y sigue las instrucciones de pago.
+## ¿Puedo iniciar una compra sin iniciar sesión en Apklis?
 
-### Pago realizado, pero CubaPay no confirma
-La confirmación usa el canal WebSocket pub/sub observado en la referencia. No desbloquees el producto solo por la captura/aviso bancario. Mantén el estado pendiente y verifica el estado con el método oficial disponible; el SDK no incorpora un endpoint de conciliación de transacción individual en esta versión.
+No. El SDK necesita la identidad de una sesión Apklis disponible en el proveedor del dispositivo.
 
-### «Signature invalid»
-Confirma que el PEM es la clave pública correcta para el grupo UUID. Debe ser un PEM `BEGIN PUBLIC KEY` y corresponder a la firma que Apklis envía en header `signature`. No uses la clave privada en el APK.
+## ¿Qué significa `Pending`?
+
+Que el QR/operación está pendiente de pago o confirmación. No habilites la compra en ese estado.
+
+## ¿El QR significa que ya pagué?
+
+No. El QR contiene los datos para efectuar el pago. Debes completar el flujo en Transfermóvil y esperar confirmación.
+
+## ¿Qué pasa si cierro CubaPay?
+
+El SDK cancela el seguimiento local al cerrarse la pantalla de pago. Eso no revierte un pago que ya se haya completado. Comprueba el estado con el proveedor antes de repetirlo.
+
+## ¿Qué significa `TIMEOUT`?
+
+Que el SDK dejó de esperar después de su ventana máxima de 10 minutos. No prueba que el proveedor haya rechazado o devuelto el pago.
+
+## ¿Por qué `isLicenseEnabled()` devuelve false?
+
+El UUID no existe, está deshabilitado o el SDK no se inicializó correctamente. Comprueba `licenses.json` y recompila la app anfitriona.
+
+## ¿Puedo cambiar los UUID remotamente?
+
+No con esta versión. La configuración se lee de assets incluidos en el APK. Un cambio requiere nueva compilación y distribución.
+
+## ¿La clave pública es secreta?
+
+No. Es una clave pública, pero debe ser la del grupo de licencias correcto. Nunca incluyas la clave privada.
+
+## ¿Puedo usar el SDK como backend de mi negocio?
+
+No. Es una biblioteca Android cliente. No proporciona backend, wallet, saldos, retiros, conciliación ni panel de desarrolladores.
+
+## ¿Puedo confiar en el callback `Paid` para acreditar saldo a un desarrollador?
+
+No para un ledger financiero. Un callback de cliente puede ser manipulado. Para acreditar saldos necesitas confirmación server-to-server autenticada y un backend propio.
+
+## ¿Por qué no se abre Transfermóvil?
+
+Comprueba que el paquete oficial está instalado y actualizado. Si no se puede abrir, usa el QR desde otro dispositivo si el entorno lo permite.
+
+## ¿Qué debo enviar a soporte?
+
+Versión de la app, modelo/Android, fecha aproximada, mensaje de error y código técnico. No compartas token, contraseña, PIN ni contenido QR.

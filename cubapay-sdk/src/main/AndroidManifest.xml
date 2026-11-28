@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.GET_ACCOUNTS" />
-    <uses-permission android:name="android.permission.AUTHENTICATE_ACCOUNTS" />
-    <uses-permission android:name="android.permission.USE_CREDENTIALS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="cu.uci.android.apklis.READ_ACCOUNT_DATA" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <queries>
@@ -12,6 +12,7 @@
         <provider android:authorities="cu.uci.android.apklis.ApklisLicenseProvider" />
     </queries>
     <application android:usesCleartextTraffic="false">
-        <activity android:name="cu.cubapay.sdk.CubaPayQrActivity" android:exported="false" android:excludeFromRecents="true" android:launchMode="singleTop" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <service android:name="cu.cubapay.sdk.CubaPayNotificationService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <activity android:name="cu.cubapay.sdk.CubaPayQrActivity" android:exported="false" android:excludeFromRecents="true" android:launchMode="singleTop" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" android:theme="@style/CubaPaySheetTheme" />
     </application>
 </manifest>

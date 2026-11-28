@@ -6,6 +6,14 @@ import java.security.spec.X509EncodedKeySpec
 import android.util.Base64
 
 internal object ApklisSignatureVerifier {
+    fun isValidPublicKey(publicKeyPem: String): Boolean = try {
+        val clean = publicKeyPem.replace("-----BEGIN PUBLIC KEY-----", "")
+            .replace("-----END PUBLIC KEY-----", "").replace("\\s".toRegex(), "")
+        val keyBytes = Base64.decode(clean, Base64.DEFAULT)
+        val key = KeyFactory.getInstance("RSA").generatePublic(X509EncodedKeySpec(keyBytes))
+        key.algorithm.equals("RSA", ignoreCase = true)
+    } catch (_: Exception) { false }
+
     fun verify(payload: String, signatureBase64: String?, publicKeyPem: String?): Boolean {
         if (signatureBase64.isNullOrBlank() || publicKeyPem.isNullOrBlank()) return false
         return try {
