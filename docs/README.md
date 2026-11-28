@@ -1,47 +1,77 @@
-# CubaPay SDK — documentación oficial
+# Documentación oficial de CubaPay
 
-**SDK Android para pagos de licencias Apklis mediante Transfermóvil**  
-Versión del artefacto: `1.0.0` · Kotlin · Android API 23+
+**SDK Android para integrar pagos de licencias Apklis mediante Transfermóvil.**
 
-CubaPay incorpora a una aplicación Android un flujo de compra por UUID: consulta la sesión de Apklis, solicita la operación, presenta el QR para Transfermóvil y comunica el resultado mediante callbacks.
+- Proyecto: CubaPay
+- Titular: Leodan Simón Escobar
+- Artefacto: `cubapay-sdk`
+- Versión documentada: `1.0.0`
+- Lenguaje: Kotlin
+- Android mínimo: API 23
+- Licencia: Apache 2.0
 
-> **Alcance importante:** esta entrega es un SDK Android cliente. No incluye una plataforma financiera CubaPay con cuentas de desarrolladores, billeteras, saldo, liquidaciones, retiros, panel web ni backend propio. El proveedor de pago y licencias de esta versión es Apklis. No se debe presentar el callback del móvil como un comprobante financiero independiente.
+## 1. Presentación
 
-## Documentación
+CubaPay proporciona una biblioteca Android que permite integrar en otras aplicaciones el flujo de compra de licencias de Apklis mediante Transfermóvil.
+
+El SDK gestiona la configuración local, consulta de identidad, solicitud de operaciones, presentación del código QR, seguimiento de confirmaciones y comunicación de resultados a la aplicación integradora.
+
+## 2. Documentación disponible
 
 | Documento | Contenido |
 |---|---|
-| [Inicio rápido](INICIO_RAPIDO.md) | Requisitos, instalación e integración mínima |
-| [Integración para desarrolladores](INTEGRACION_DESARROLLADORES.md) | Configuración, assets, código y ciclo de compra |
-| [Manual del usuario final](MANUAL_USUARIO_FINAL.md) | Cómo pagar, qué esperar y cómo resolver problemas |
-| [Referencia de API](REFERENCIA_API.md) | Métodos, callbacks, estados y errores |
-| [Arquitectura y flujo](ARQUITECTURA.md) | Componentes, comunicación y límites |
+| [Inicio rápido](INICIO_RAPIDO.md) | Requisitos, instalación y primera compra |
+| [Integración para desarrolladores](INTEGRACION_DESARROLLADORES.md) | Configuración, recursos y ejemplos de código |
+| [Manual del usuario](MANUAL_USUARIO_FINAL.md) | Procedimiento de pago y solución de problemas |
+| [Referencia de API](REFERENCIA_API.md) | Métodos, parámetros, estados y errores |
+| [Arquitectura](ARQUITECTURA.md) | Componentes y funcionamiento interno |
 | [Seguridad y privacidad](SEGURIDAD_PRIVACIDAD.md) | Datos tratados, controles y responsabilidades |
-| [Compilación, pruebas y publicación](COMPILACION_PUBLICACION.md) | Gradle, AAR, pruebas y distribución |
-| [Preguntas frecuentes](FAQ.md) | Respuestas y diagnóstico |
+| [Compilación y publicación](COMPILACION_PUBLICACION.md) | Entorno, compilación, pruebas y distribución |
+| [Preguntas frecuentes](FAQ.md) | Dudas habituales y diagnóstico |
+| [Iconografía](ICONOGRAFIA.md) | Recursos gráficos e identidad visual |
+| [Licencia en español](legal/LICENCIA_APACHE_2.0_ES.md) | Explicación informativa de Apache 2.0 |
 
-## Vista de la experiencia
+## 3. Requisitos técnicos
 
-La hoja de pago del SDK incluye marca CubaPay, importe y moneda recibidos de Apklis, QR, identificador de operación, estado de espera, acción para abrir Transfermóvil, copia del contenido QR y estados de resultado. La interfaz admite el modo claro y oscuro del dispositivo.
+- Android API 23 o superior.
+- JDK 17.
+- Kotlin 2.0.21.
+- Android Gradle Plugin 8.7.3.
+- Gradle 8.9.
+- Android SDK Platform 35.
 
-## Requisitos resumidos
+## 4. Módulos
 
-- Android `minSdk 23` (Android 6.0).
-- Kotlin y Java 17 para compilar el proyecto fuente.
-- Android Gradle Plugin `8.7.3`, Gradle Wrapper `8.9`, Kotlin `2.0.21`.
-- Aplicación anfitriona registrada en Apklis y UUID de licencia real.
-- Apklis instalado y una sesión iniciada para realizar compras.
-- Conectividad HTTPS y WSS.
-- Transfermóvil para abrir el flujo desde el botón; alternativamente, el usuario puede escanear el QR desde otro dispositivo.
+- `:cubapay-sdk`: biblioteca Android con la API pública y el flujo de pago.
+- `:app`: aplicación de demostración y pruebas.
 
-## Distribución de esta entrega
+## 5. Alcance de esta versión
 
-El repositorio incluye `:cubapay-sdk` como módulo Android Library y `:app` como aplicación de demostración/prueba. El módulo SDK se puede integrar como proyecto Gradle o empaquetar como AAR. La publicación JitPack descrita en los archivos de configuración debe verificarse con el repositorio y etiqueta reales antes de anunciarla como artefacto público.
+Esta entrega implementa el flujo cliente de Apklis y Transfermóvil para UUID de licencias.
 
-## Principio de integración
+No incluye un backend financiero propio, billeteras, saldos, retiros, liquidaciones ni un panel de administración de desarrolladores.
 
-Inicializa CubaPay una vez, configura los tres archivos en `app/src/main/assets/cubapay/`, valida que el UUID esté habilitado y maneja explícitamente `Pending`, `Paid`, `Cancelled` y `Failed`. **Nunca desbloquees el producto al recibir `Pending`.**
+La aplicación integradora debe respetar los estados de pago y no conceder productos mientras la operación permanezca pendiente.
 
-## Recursos gráficos
+## 6. Consideraciones importantes
 
-La identidad visual se entrega en dos formatos de imagen: **SVG** (archivos independientes editables y escalables) y **PNG** (imágenes rasterizadas con transparencia). Los SVG maestros están en `cubapay-sdk/src/main/assets/cubapay/icons/svg/`; sus exportaciones PNG están en `cubapay-sdk/src/main/assets/cubapay/icons/png/`. La interfaz Android carga exclusivamente los PNG incluidos en `cubapay-sdk/src/main/res/drawable-nodpi/`. No se utilizan Android VectorDrawable ni XML de dibujo para los iconos.
+- Se necesita una aplicación registrada en Apklis.
+- Los UUID y la clave pública deben corresponder al grupo de licencias correcto.
+- La aplicación debe disponer de una sesión válida de Apklis para realizar compras.
+- La disponibilidad de Transfermóvil y los servicios externos depende de sus respectivos proveedores.
+- Los contratos de integración pueden cambiar sin depender de CubaPay.
+
+## 7. Compilación
+
+Desde la raíz del proyecto:
+
+```bash
+./gradlew :cubapay-sdk:assembleRelease
+./gradlew :app:assembleDebug
+```
+
+## 8. Licencia
+
+CubaPay se distribuye bajo Apache License 2.0.
+
+Consulta el archivo `LICENSE` en la raíz del repositorio.
